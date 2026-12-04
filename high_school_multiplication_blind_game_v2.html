@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高中乘法公式：全隨機盲測（30題型 × 動態數字）</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #38bdf8;
+    --accent-hover: #0284c7;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .container {
+    width: 100%;
+    max-width: 720px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    border: 1px solid #334155;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #334155;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  h1 {
+    font-size: 20px;
+    margin: 0;
+    color: var(--accent);
+  }
+  .stats {
+    display: flex;
+    gap: 15px;
+    font-size: 14px;
+    font-weight: bold;
+  }
+  .stat-badge {
+    background: #0f172a;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+  }
+  .btn-formula {
+    background: #334155;
+    color: var(--text);
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+  }
+  .btn-formula:hover { background: #475569; }
+  .formula-sheet {
+    display: none;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 8px 16px;
+  }
+  .question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .q-num {
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: bold;
+  }
+  .btn-reroll {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  .btn-reroll:hover {
+    background: rgba(56, 189, 248, 0.15);
+  }
+  .question-box {
+    background: #0f172a;
+    padding: 22px;
+    border-radius: 12px;
+    font-size: 20px;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--accent);
+  }
+  .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 540px) {
+    .options { grid-template-columns: 1fr; }
+  }
+  .opt-btn {
+    background: #273549;
+    color: var(--text);
+    border: 2px solid #334155;
+    padding: 16px;
+    border-radius: 10px;
+    font-size: 18px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: #334155;
+  }
+  .opt-btn.correct {
+    background: rgba(16, 185, 129, 0.2);
+    border-color: var(--success);
+    color: #6ee7b7;
+  }
+  .opt-btn.wrong {
+    background: rgba(239, 68, 68, 0.2);
+    border-color: var(--danger);
+    color: #fca5a5;
+  }
+  .opt-btn:disabled { cursor: default; }
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-hint {
+    background: rgba(245, 158, 11, 0.15);
+    color: #fcd34d;
+    border: 1px solid var(--warning);
+    padding: 10px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .btn-next {
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: bold;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    display: none;
+    margin-left: auto;
+  }
+  .btn-next:hover { background: var(--accent-hover); color: #fff; }
+  .hint-box {
+    display: none;
+    margin-top: 15px;
+    padding: 12px 16px;
+    background: rgba(245, 158, 11, 0.1);
+    border-radius: 8px;
+    color: #fde68a;
+    font-size: 14px;
+  }
+  .explanation {
+    display: none;
+    margin-top: 18px;
+    padding: 18px;
+    background: #0f172a;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  .formula-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: bold;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  sup { font-size: 0.72em; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    vertical-align: middle;
+    text-align: center;
+    font-size: 0.85em;
+    margin: 0 3px;
+  }
+  .frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 2px; }
+  .frac > span:last-child { padding: 0 2px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>📐 高中乘法公式：全隨機盲測</h1>
+    <div class="stats">
+      <div class="stat-badge">🎯 得分: <span id="score">0</span></div>
+      <div class="stat-badge">🔥 連勝: <span id="streak">0</span></div>
+      <button class="btn-formula" id="toggle-formula-btn">📜 公式表</button>
+    </div>
+  </header>
+
+  <div class="formula-sheet" id="formula-sheet">
+    <div class="formula-grid">
+      <div>1. <b>和平方</b>：(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup></div>
+      <div>2. <b>差平方</b>：(a - b)<sup>2</sup> = a<sup>2</sup> - 2ab + b<sup>2</sup></div>
+      <div>3. <b>平方差</b>：a<sup>2</sup> - b<sup>2</sup> = (a + b)(a - b)</div>
+      <div>4. <b>三項和平方</b>：(a+b+c)<sup>2</sup> = a<sup>2</sup>+b<sup>2</sup>+c<sup>2</sup> + 2(ab+bc+ca)</div>
+      <div>5. <b>和立方</b>：(a + b)<sup>3</sup> = a<sup>3</sup> + 3a<sup>2</sup>b + 3ab<sup>2</sup> + b<sup>3</sup></div>
+      <div>6. <b>差立方</b>：(a - b)<sup>3</sup> = a<sup>3</sup> - 3a<sup>2</sup>b + 3ab<sup>2</sup> - b<sup>3</sup></div>
+      <div>7. <b>立方和</b>：a<sup>3</sup> + b<sup>3</sup> = (a + b)(a<sup>2</sup> - ab + b<sup>2</sup>)</div>
+      <div>8. <b>立方差</b>：a<sup>3</sup> - b<sup>3</sup> = (a - b)(a<sup>2</sup> + ab + b<sup>2</sup>)</div>
+      <div>9. <b>等冪求和</b>(n為奇數)：a<sup>n</sup> + b<sup>n</sup> = (a+b)(a<sup>n-1</sup> - a<sup>n-2</sup>b + ... + b<sup>n-1</sup>)</div>
+      <div>10. <b>等冪求差</b>：a<sup>n</sup> - b<sup>n</sup> = (a-b)(a<sup>n-1</sup> + a<sup>n-2</sup>b + ... + b<sup>n-1</sup>)</div>
+    </div>
+  </div>
+
+  <div class="question-header">
+    <span class="q-num">隨機盲測題 #<span id="q-count">1</span></span>
+    <button class="btn-reroll" id="reroll-btn">🔄 換一題（新題型＋新數字）</button>
+  </div>
+
+  <div class="question-box" id="question-text">載入題目中...</div>
+
+  <div class="options" id="options-box"></div>
+
+  <div class="controls">
+    <button class="btn-hint" id="hint-btn">💡 解題線索</button>
+    <button class="btn-next" id="next-btn">下一題 ➔</button>
+  </div>
+
+  <div class="hint-box" id="hint-box"></div>
+  <div class="explanation" id="explanation-box"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  function rand(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  function pick(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+  }
+  function frac(n, d) {
+    return '<span class="frac"><span>' + n + '</span><span>' + d + '</span></span>';
+  }
+  function shuffle(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var temp = array[i];
+      array[i] = array[j];
+      array[j] = temp;
+    }
+    return array;
+  }
+
+  var generators = [
+    function() {
+      var k = rand(3, 12);
+      var ans = k * k - 2;
+      return {
+        formula: "和平方公式",
+        q: "已知 x + " + frac(1, "x") + " = " + k + "，求 x<sup>2</sup> + " + frac(1, "x<sup>2</sup>") + " 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + (k * k), "" + (k * k + 2), "" + (2 * k - 2)],
+        hint: "將已知條件的等號兩邊同時平方，注意中間交叉項剛好相消為常數。",
+        exp: "利用 <b>(a + b)<sup>2</sup> = a<sup>2</sup> + 2ab + b<sup>2</sup></b>：<br>(x + 1/x)<sup>2</sup> = x<sup>2</sup> + 2 + 1/x<sup>2</sup> = " + k + "<sup>2</sup> = " + (k*k) + "<br>故 x<sup>2</sup> + 1/x<sup>2</sup> = " + (k*k) + " - 2 = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(2, 6), b = rand(2, 5);
+      return {
+        formula: "和平方公式（雙重根號）",
+        q: "化簡雙重根號：√(" + (a*a + b) + " + " + (2*a) + "√" + b + ") = ？",
+        ans: a + " + √" + b,
+        wrongs: [a + " - √" + b, "√" + a + " + " + b, "" + (a + b)],
+        hint: "將根號內的數字配成 (A + B)<sup>2</sup> = A<sup>2</sup> + B<sup>2</sup> + 2AB 的形式。",
+        exp: "觀察根號內：" + (a*a + b) + " + 2√(" + (a*a) + "×" + b + ") = (" + a + " + √" + b + ")<sup>2</sup><br>開根號後得 <b>" + a + " + √" + b + "</b>"
+      };
+    },
+    function() {
+      var s = rand(7, 15), p = rand(3, 12);
+      var ans = s * s - 2 * p;
+      return {
+        formula: "和平方公式",
+        q: "若實數 a, b 滿足 a + b = " + s + " 且 ab = " + p + "，則 a<sup>2</sup> + b<sup>2</sup> 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + (s*s + 2*p), "" + (s*s - p), "" + (s*s)],
+        hint: "利用 a<sup>2</sup> + b<sup>2</sup> = (a + b)<sup>2</sup> - 2ab 進行代換。",
+        exp: "a<sup>2</sup> + b<sup>2</sup> = (a + b)<sup>2</sup> - 2ab = " + s + "<sup>2</sup> - 2(" + p + ") = " + (s*s) + " - " + (2*p) + " = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var k = rand(2, 11);
+      var ans = k * k + 2;
+      return {
+        formula: "差平方公式",
+        q: "已知 x - " + frac(1, "x") + " = " + k + "，求 x<sup>2</sup> + " + frac(1, "x<sup>2</sup>") + " 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + (k*k - 2), "" + (k*k), "" + (2*k + 2)],
+        hint: "將 x - 1/x = k 兩邊同時平方，注意交叉項為 -2。",
+        exp: "(x - 1/x)<sup>2</sup> = x<sup>2</sup> - 2 + 1/x<sup>2</sup> = " + k + "<sup>2</sup> = " + (k*k) + "<br>故 x<sup>2</sup> + 1/x<sup>2</sup> = " + (k*k) + " + 2 = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var h = rand(2, 7), k = rand(-9, 15);
+      return {
+        formula: "差平方公式（配方法）",
+        q: "多項式 f(x) = x<sup>2</sup> - " + (2*h) + "x + " + (h*h + k) + " 的最小值為何？",
+        ans: "" + k,
+        wrongs: ["" + h, "" + (-h), "" + (h*h + k)],
+        hint: "將前兩項湊成 (x - h)<sup>2</sup> 的完全平方式。",
+        exp: "f(x) = (x<sup>2</sup> - " + (2*h) + "x + " + (h*h) + ") + " + k + " = (x - " + h + ")<sup>2</sup> + " + k + "<br>當 x = " + h + " 時，有最小值 <b>" + k + "</b>"
+      };
+    },
+    function() {
+      var base = pick([100, 200, 500, 1000]);
+      var d = rand(1, 4);
+      var num = base - d;
+      var ans = num * num;
+      return {
+        formula: "差平方公式（大數巧算）",
+        q: "計算 " + num + "<sup>2</sup> 的值（請利用 (" + base + " - " + d + ")<sup>2</sup> 展開核對）：",
+        ans: "" + ans,
+        wrongs: ["" + (base*base - d*d), "" + (base*base - base*d + d*d), "" + (ans + 2*base*d)],
+        hint: "寫成 (" + base + " - " + d + ")<sup>2</sup> = " + base + "<sup>2</sup> - 2×" + base + "×" + d + " + " + d + "<sup>2</sup>。",
+        exp: "(" + base + " - " + d + ")<sup>2</sup> = " + (base*base) + " - " + (2*base*d) + " + " + (d*d) + " = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(2, 5);
+      return {
+        formula: "平方差公式（連鎖化簡）",
+        q: "化簡 (" + a + " - 1)(" + a + " + 1)(" + a + "<sup>2</sup> + 1)(" + a + "<sup>4</sup> + 1) + 1 = ？",
+        ans: a + "<sup>8</sup>",
+        wrongs: [a + "<sup>8</sup> + 2", a + "<sup>16</sup>", a + "<sup>4</sup>"],
+        hint: "從最左邊兩項開始，連續套用 (A - B)(A + B) = A<sup>2</sup> - B<sup>2</sup>。",
+        exp: "(" + a + "<sup>2</sup> - 1)(" + a + "<sup>2</sup> + 1)(" + a + "<sup>4</sup> + 1) + 1 = (" + a + "<sup>4</sup> - 1)(" + a + "<sup>4</sup> + 1) + 1 = (" + a + "<sup>8</sup> - 1) + 1 = <b>" + a + "<sup>8</sup></b>"
+      };
+    },
+    function() {
+      var n = rand(5, 19);
+      var ans = "√" + (n+1) + " - √" + n;
+      return {
+        formula: "平方差公式（分母有理化）",
+        q: "將分式 " + frac(1, "√" + (n+1) + " + √" + n) + " 分母有理化後的結果為何？",
+        ans: ans,
+        wrongs: ["√" + (n+1) + " + √" + n, "√" + n + " - √" + (n+1), frac("√" + (n+1) + " - √" + n, 2)],
+        hint: "分子分母同乘以分母的共軛根式 (√(n+1) - √n)。",
+        exp: "分母 (√" + (n+1) + " + √" + n + ")(√" + (n+1) + " - √" + n + ") = (" + (n+1) + ") - " + n + " = 1<br>故原式 = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var m = rand(20, 90), d = rand(2, 9);
+      var ans = m * m - d * d;
+      return {
+        formula: "平方差公式",
+        q: "計算 (" + m + " + " + d + ") × (" + m + " - " + d + ") 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + (m*m + d*d), "" + (m*m - 2*m*d + d*d), "" + (ans + d*d)],
+        hint: "直接套用 (a + b)(a - b) = a<sup>2</sup> - b<sup>2</sup>。",
+        exp: m + "<sup>2</sup> - " + d + "<sup>2</sup> = " + (m*m) + " - " + (d*d) + " = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var s = rand(6, 12), pair = rand(5, 18);
+      var ans = s * s - 2 * pair;
+      return {
+        formula: "三項和平方公式",
+        q: "已知 a + b + c = " + s + " 且 ab + bc + ca = " + pair + "，求 a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> = ？",
+        ans: "" + ans,
+        wrongs: ["" + (s*s + 2*pair), "" + (s*s - pair), "" + (s*s)],
+        hint: "展開 (a + b + c)<sup>2</sup>，將已知條件代入即可。",
+        exp: "a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> = (a + b + c)<sup>2</sup> - 2(ab + bc + ca) = " + (s*s) + " - 2(" + pair + ") = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(2, 4), b = rand(2, 4), c = rand(1, 3);
+      var ans = 2 * (a*b - b*c - a*c);
+      return {
+        formula: "三項和平方公式",
+        q: "展開 (" + a + "x + " + b + "y - " + c + "z)<sup>2</sup> 時，交叉項 (xy, yz, xz) 的係數總和為何？",
+        ans: "" + ans,
+        wrongs: ["" + (a*a + b*b + c*c), "" + (-ans), "" + (a*b - b*c - a*c)],
+        hint: "注意 z 前面是負號，交叉項為 2(ab - bc - ca)。",
+        exp: "2[(" + a + ")(" + b + ") + (" + b + ")(-" + c + ") + (" + a + ")(-" + c + ")] = 2(" + (a*b) + " - " + (b*c) + " - " + (a*c) + ") = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(1, 4), b = rand(2, 5), c = rand(2, 5);
+      var sqSum = a*a + b*b + c*c;
+      var sum = a + b + c;
+      var ans = (sum*sum - sqSum) / 2;
+      return {
+        formula: "三項和平方公式",
+        q: "已知 a + b + c = " + sum + " 且 a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup> = " + sqSum + "，求 ab + bc + ca = ？",
+        ans: "" + ans,
+        wrongs: ["" + (ans * 2), "" + (sum*sum - sqSum), "" + (ans + 1)],
+        hint: "利用 ab + bc + ca = [(a + b + c)<sup>2</sup> - (a<sup>2</sup> + b<sup>2</sup> + c<sup>2</sup>)] ÷ 2。",
+        exp: "(" + sum + "<sup>2</sup> - " + sqSum + ") ÷ 2 = (" + (sum*sum) + " - " + sqSum + ") ÷ 2 = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var k = rand(3, 7);
+      var ans = k * k * k - 3 * k;
+      return {
+        formula: "和立方公式",
+        q: "已知 x + " + frac(1, "x") + " = " + k + "，求 x<sup>3</sup> + " + frac(1, "x<sup>3</sup>") + " 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + (k*k*k), "" + (k*k*k + 3*k), "" + (k*k*k - 3)],
+        hint: "將 x + 1/x = k 兩邊三次方：(a + b)<sup>3</sup> = a<sup>3</sup> + b<sup>3</sup> + 3ab(a + b)。",
+        exp: "x<sup>3</sup> + 1/x<sup>3</sup> = (x + 1/x)<sup>3</sup> - 3(x + 1/x) = " + k + "<sup>3</sup> - 3(" + k + ") = " + (k*k*k) + " - " + (3*k) + " = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(2, 4), b = rand(1, 3);
+      var ans = 3 * a * a * b;
+      return {
+        formula: "和立方公式",
+        q: "展開 (" + a + "x + " + b + ")<sup>3</sup> 後，x<sup>2</sup> 項的係數為何？",
+        ans: "" + ans,
+        wrongs: ["" + (3 * a * b * b), "" + (a * a * a), "" + (a * a * b)],
+        hint: "(A + B)<sup>3</sup> = A<sup>3</sup> + 3A<sup>2</sup>B + 3AB<sup>2</sup> + B<sup>3</sup>。",
+        exp: "x<sup>2</sup> 項來自 3(" + a + "x)<sup>2</sup>(" + b + ") = 3 × " + (a*a) + " × " + b + "x<sup>2</sup> = <b>" + ans + "</b>x<sup>2</sup>"
+      };
+    },
+    function() {
+      var n = rand(99, 102);
+      var c = rand(1, 3);
+      var val = n + c;
+      var ans = Math.pow(val, 3);
+      return {
+        formula: "和立方公式",
+        q: "計算 " + n + "<sup>3</sup> + 3×" + n + "<sup>2</sup>×" + c + " + 3×" + n + "×" + c + "<sup>2</sup> + " + c + "<sup>3</sup> 的值：",
+        ans: "" + ans,
+        wrongs: ["" + (n*n*n + c*c*c), "" + Math.pow(n - c, 3), "" + (ans - 3*n*c)],
+        hint: "逆向觀察結構：a<sup>3</sup> + 3a<sup>2</sup>b + 3ab<sup>2</sup> + b<sup>3</sup> = (a + b)<sup>3</sup>。",
+        exp: "原式 = (" + n + " + " + c + ")<sup>3</sup> = " + val + "<sup>3</sup> = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var k = rand(2, 6);
+      var ans = k * k * k + 3 * k;
+      return {
+        formula: "差立方公式",
+        q: "已知 x - " + frac(1, "x") + " = " + k + "，求 x<sup>3</sup> - " + frac(1, "x<sup>3</sup>") + " 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + (k*k*k - 3*k), "" + (k*k*k), "" + (k*k*k + 3)],
+        hint: "利用 (a - b)<sup>3</sup> = a<sup>3</sup> - b<sup>3</sup> - 3ab(a - b) 移項求解。",
+        exp: "x<sup>3</sup> - 1/x<sup>3</sup> = (x - 1/x)<sup>3</sup> + 3(x - 1/x) = " + k + "<sup>3</sup> + 3(" + k + ") = " + (k*k*k) + " + " + (3*k) + " = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(2, 4), b = rand(1, 3);
+      var ans = -3 * a * a * b;
+      return {
+        formula: "差立方公式",
+        q: "展開 (" + a + "x - " + b + ")<sup>3</sup> 後，x<sup>2</sup> 項的係數為何？",
+        ans: "" + ans,
+        wrongs: ["" + (-ans), "" + (3 * a * b * b), "" + (-3 * a * b * b)],
+        hint: "(A - B)<sup>3</sup> = A<sup>3</sup> - 3A<sup>2</sup>B + 3AB<sup>2</sup> - B<sup>3</sup>，注意正負號交替。",
+        exp: "x<sup>2</sup> 項為 -3(" + a + "x)<sup>2</sup>(" + b + ") = -3 × " + (a*a) + " × " + b + "x<sup>2</sup> = <b>" + ans + "</b>x<sup>2</sup>"
+      };
+    },
+    function() {
+      var a = rand(12, 18), b = rand(2, 5);
+      var ans = Math.pow(a - b, 3);
+      return {
+        formula: "差立方公式",
+        q: "計算 " + a + "<sup>3</sup> - 3×" + a + "<sup>2</sup>×" + b + " + 3×" + a + "×" + b + "<sup>2</sup> - " + b + "<sup>3</sup> 的值：",
+        ans: "" + ans,
+        wrongs: ["" + (Math.pow(a, 3) - Math.pow(b, 3)), "" + Math.pow(a + b, 3), "" + (ans + Math.pow(b, 3))],
+        hint: "逆用差立方公式：a<sup>3</sup> - 3a<sup>2</sup>b + 3ab<sup>2</sup> - b<sup>3</sup> = (a - b)<sup>3</sup>。",
+        exp: "原式 = (" + a + " - " + b + ")<sup>3</sup> = " + (a - b) + "<sup>3</sup> = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var s = rand(4, 8), p = rand(2, 6);
+      var ans = s * (s * s - 3 * p);
+      return {
+        formula: "立方和公式",
+        q: "已知 a + b = " + s + " 且 ab = " + p + "，求 a<sup>3</sup> + b<sup>3</sup> 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + Math.pow(s, 3), "" + (s * (s*s + 3*p)), "" + (Math.pow(s, 3) - Math.pow(p, 3))],
+        hint: "a<sup>3</sup> + b<sup>3</sup> = (a + b)(a<sup>2</sup> - ab + b<sup>2</sup>) = (a + b)[(a + b)<sup>2</sup> - 3ab]。",
+        exp: s + " × (" + s + "<sup>2</sup> - 3×" + p + ") = " + s + " × (" + (s*s - 3*p) + ") = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(2, 5), b = rand(2, 4);
+      var ans = a + "x + " + b;
+      return {
+        formula: "立方和公式（因式分解）",
+        q: "將多項式 " + Math.pow(a, 3) + "x<sup>3</sup> + " + Math.pow(b, 3) + " 因式分解後，其一次因式為何？",
+        ans: ans,
+        wrongs: [a + "x - " + b, (a*a) + "x + " + (b*b), a + "x + " + (b*b)],
+        hint: "寫成 (" + a + "x)<sup>3</sup> + " + b + "<sup>3</sup>，再套用 A<sup>3</sup> + B<sup>3</sup> = (A + B)(A<sup>2</sup> - AB + B<sup>2</sup>)。",
+        exp: "(" + a + "x)<sup>3</sup> + " + b + "<sup>3</sup> = (" + a + "x + " + b + ")(" + (a*a) + "x<sup>2</sup> - " + (a*b) + "x + " + (b*b) + ")，故一次因式為 <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(2, 6);
+      var denom = a + 1;
+      var ans = "∛" + (a*a) + " - ∛" + a + " + 1";
+      return {
+        formula: "立方和公式（立方根有理化）",
+        q: "將 " + frac(denom, "∛" + a + " + 1") + " 的分母有理化後，結果為何？（註：∛ 表示三次方根）",
+        ans: ans,
+        wrongs: ["∛" + a + " - 1", "∛" + (a*a) + " + ∛" + a + " + 1", "∛" + a + " + 1"],
+        hint: "利用 (A + 1)(A<sup>2</sup> - A + 1) = A<sup>3</sup> + 1，令 A = ∛" + a + "。",
+        exp: "分子分母同乘 (∛" + (a*a) + " - ∛" + a + " + 1)，分母變為 (∛" + a + ")<sup>3</sup> + 1 = " + a + " + 1 = " + denom + "，與分子約分後得 <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var d = rand(2, 6), p = rand(2, 7);
+      var ans = d * (d * d + 3 * p);
+      return {
+        formula: "立方差公式",
+        q: "已知 a - b = " + d + " 且 ab = " + p + "，求 a<sup>3</sup> - b<sup>3</sup> 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + Math.pow(d, 3), "" + (d * (d*d - 3*p)), "" + (Math.pow(d, 3) + Math.pow(p, 3))],
+        hint: "a<sup>3</sup> - b<sup>3</sup> = (a - b)(a<sup>2</sup> + ab + b<sup>2</sup>) = (a - b)[(a - b)<sup>2</sup> + 3ab]。",
+        exp: d + " × (" + d + "<sup>2</sup> + 3×" + p + ") = " + d + " × (" + (d*d + 3*p) + ") = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(2, 5), b = rand(1, 4);
+      var ans = (a*a) + "x<sup>2</sup> + " + (a*b) + "x + " + (b*b);
+      return {
+        formula: "立方差公式（因式分解）",
+        q: "化簡分式 " + frac(Math.pow(a, 3) + "x<sup>3</sup> - " + Math.pow(b, 3), a + "x - " + b) + "（x ≠ " + b + "/" + a + "）的結果為何？",
+        ans: ans,
+        wrongs: [(a*a) + "x<sup>2</sup> - " + (a*b) + "x + " + (b*b), (a*a) + "x<sup>2</sup> + " + (b*b), a + "x<sup>2</sup> + " + b + "x + 1"],
+        hint: "分子為 (" + a + "x)<sup>3</sup> - " + b + "<sup>3</sup>，套用立方差公式後與分母約分。",
+        exp: "(" + a + "x - " + b + ")(" + (a*a) + "x<sup>2</sup> + " + (a*b) + "x + " + (b*b) + ") ÷ (" + a + "x - " + b + ") = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var a = rand(3, 8);
+      var denom = a - 1;
+      var ans = "∛" + (a*a) + " + ∛" + a + " + 1";
+      return {
+        formula: "立方差公式（立方根有理化）",
+        q: "化簡 " + frac(denom, "∛" + a + " - 1") + " 的結果為何？（註：∛ 表示三次方根）",
+        ans: ans,
+        wrongs: ["∛" + a + " + 1", "∛" + (a*a) + " - ∛" + a + " + 1", "∛" + (a*a) + " - 1"],
+        hint: "利用 A<sup>3</sup> - 1 = (A - 1)(A<sup>2</sup> + A + 1)，其中 A = ∛" + a + "。",
+        exp: "分子 " + denom + " = (∛" + a + ")<sup>3</sup> - 1<sup>3</sup> = (∛" + a + " - 1)(∛" + (a*a) + " + ∛" + a + " + 1)，約分後得 <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var n = pick([5, 7, 9]);
+      return {
+        formula: "等冪求和公式（奇數次方）",
+        q: "將 x<sup>" + n + "</sup> + 1 因式分解為 (x + 1) × Q(x)，則多項式 Q(x) 的各項係數總和（即 Q(1)）為何？",
+        ans: "1",
+        wrongs: ["0", "" + n, "-1"],
+        hint: "等冪求和的另一括號為正負交錯：x<sup>n-1</sup> - x<sup>n-2</sup> + ... - x + 1，代入 x = 1 觀察。",
+        exp: "Q(x) = x<sup>" + (n-1) + "</sup> - x<sup>" + (n-2) + "</sup> + ... - x + 1（共 " + n + " 項，奇數項），代入 x = 1 正負相消後剩 <b>1</b>"
+      };
+    },
+    function() {
+      var r = rand(2, 3);
+      var ans = Math.pow(r, 5) + 1;
+      return {
+        formula: "等冪求和公式",
+        q: "計算 (" + r + " + 1)(" + r + "<sup>4</sup> - " + r + "<sup>3</sup> + " + r + "<sup>2</sup> - " + r + " + 1) 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + (Math.pow(r, 5) - 1), "" + (Math.pow(r, 6) + 1), "" + (Math.pow(r, 4) + 1)],
+        hint: "觀察括號內正負號交錯，符合 (a + b)(a<sup>4</sup> - a<sup>3</sup>b + a<sup>2</sup>b<sup>2</sup> - ab<sup>3</sup> + b<sup>4</sup>) = a<sup>5</sup> + b<sup>5</sup>。",
+        exp: "原式 = " + r + "<sup>5</sup> + 1<sup>5</sup> = " + Math.pow(r, 5) + " + 1 = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var k = rand(2, 5);
+      return {
+        formula: "等冪求和公式",
+        q: "若多項式 x<sup>7</sup> + " + k + "<sup>7</sup> 除以 (x + " + k + ")，則所得的餘式為何？",
+        ans: "0",
+        wrongs: ["" + (2 * Math.pow(k, 7)), "" + Math.pow(k, 7), "" + (-Math.pow(k, 7))],
+        hint: "7 為奇數，x<sup>7</sup> + k<sup>7</sup> 必定含有 (x + k) 的因式。",
+        exp: "因為次方 7 為奇數，由等冪求和公式知 x<sup>7</sup> + " + k + "<sup>7</sup> 可被 (x + " + k + ") 整除，餘式為 <b>0</b>"
+      };
+    },
+    function() {
+      var r = rand(2, 3), n = pick([5, 6, 7]);
+      var ans = Math.pow(r, n) - 1;
+      return {
+        formula: "等冪求差公式",
+        q: "計算 (" + r + " - 1)(" + r + "<sup>" + (n-1) + "</sup> + " + r + "<sup>" + (n-2) + "</sup> + ... + " + r + " + 1) 的值為何？",
+        ans: "" + ans,
+        wrongs: ["" + (Math.pow(r, n) + 1), "" + (Math.pow(r, n-1) - 1), "" + (Math.pow(r, n+1) - 1)],
+        hint: "直接套用 (a - 1)(a<sup>n-1</sup> + a<sup>n-2</sup> + ... + a + 1) = a<sup>n</sup> - 1。",
+        exp: "原式 = " + r + "<sup>" + n + "</sup> - 1 = " + Math.pow(r, n) + " - 1 = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var n = pick([6, 8, 10]);
+      var ans = "2<sup>" + n + "</sup> - 1";
+      return {
+        formula: "等冪求差公式（等比級數）",
+        q: "化簡級數 1 + 2 + 2<sup>2</sup> + 2<sup>3</sup> + ... + 2<sup>" + (n-1) + "</sup> 的總和為何？",
+        ans: ans,
+        wrongs: ["2<sup>" + (n-1) + "</sup> - 1", "2<sup>" + n + "</sup> + 1", "2<sup>" + (n+1) + "</sup> - 1"],
+        hint: "在前面補上一個 (2 - 1) 即可形成完整的等冪求差公式。",
+        exp: "(2 - 1)(1 + 2 + 2<sup>2</sup> + ... + 2<sup>" + (n-1) + "</sup>) = <b>" + ans + "</b>"
+      };
+    },
+    function() {
+      var p = pick([5, 7, 11]);
+      return {
+        formula: "等冪求差公式",
+        q: "若多項式 x<sup>" + p + "</sup> - 1 = (x - 1) × G(x)，則 G(1) 的值為何？",
+        ans: "" + p,
+        wrongs: ["1", "0", "" + (p - 1)],
+        hint: "G(x) = x<sup>p-1</sup> + x<sup>p-2</sup> + ... + x + 1，數一數總共有幾項全為 1。",
+        exp: "G(x) 共有 " + p + " 項，每一項代入 x = 1 皆為 1，故 G(1) = <b>" + p + "</b>"
+      };
+    }
+  ];
+
+  var score = 0;
+  var streak = 0;
+  var qCount = 1;
+  var currentQ = null;
+  var answered = false;
+
+  document.getElementById("toggle-formula-btn").addEventListener("click", function() {
+    var el = document.getElementById("formula-sheet");
+    el.style.display = (el.style.display === "block") ? "none" : "block";
+  });
+
+  document.getElementById("reroll-btn").addEventListener("click", function() {
+    generateQuestion();
+  });
+
+  document.getElementById("hint-btn").addEventListener("click", function() {
+    if (!currentQ) return;
+    var hintBox = document.getElementById("hint-box");
+    hintBox.innerHTML = "💡 <b>線索：</b>" + currentQ.hint;
+    hintBox.style.display = "block";
+  });
+
+  document.getElementById("next-btn").addEventListener("click", function() {
+    qCount++;
+    document.getElementById("q-count").innerText = qCount;
+    generateQuestion();
+  });
+
+  function generateQuestion() {
+    answered = false;
+    document.getElementById("hint-box").style.display = "none";
+    document.getElementById("explanation-box").style.display = "none";
+    document.getElementById("next-btn").style.display = "none";
+
+    var gen = pick(generators);
+    currentQ = gen();
+
+    document.getElementById("question-text").innerHTML = currentQ.q;
+
+    var rawOptions = [{ text: currentQ.ans, isCorrect: true }];
+    for (var i = 0; i < currentQ.wrongs.length; i++) {
+      rawOptions.push({ text: currentQ.wrongs[i], isCorrect: false });
+    }
+    var allOptions = shuffle(rawOptions);
+
+    var optBox = document.getElementById("options-box");
+    optBox.innerHTML = "";
+    allOptions.forEach(function(opt) {
+      var btn = document.createElement("button");
+      btn.className = "opt-btn";
+      btn.innerHTML = opt.text;
+      btn.addEventListener("click", function() {
+        checkAnswer(btn, opt.isCorrect);
+      });
+      optBox.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selectedBtn, isCorrect) {
+    if (answered) return;
+    answered = true;
+
+    var btns = document.querySelectorAll(".opt-btn");
+    btns.forEach(function(b) {
+      b.disabled = true;
+      if (b.innerHTML === currentQ.ans) {
+        b.classList.add("correct");
+      }
+    });
+
+    if (isCorrect) {
+      score += 10 + streak * 2;
+      streak++;
+    } else {
+      selectedBtn.classList.add("wrong");
+      streak = 0;
+    }
+
+    document.getElementById("score").innerText = score;
+    document.getElementById("streak").innerText = streak;
+
+    var expBox = document.getElementById("explanation-box");
+    expBox.innerHTML = '<div class="formula-tag">核心公式：' + currentQ.formula + '</div><div>' + currentQ.exp + '</div>';
+    expBox.style.display = "block";
+    document.getElementById("next-btn").style.display = "inline-block";
+  }
+
+  generateQuestion();
+});
+</script>
+</body>
+</html>
